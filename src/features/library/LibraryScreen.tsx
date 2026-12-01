@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useApp } from '@/app/AppContext';
 import { navigate } from '@/app/router';
-import { useI18n } from '@/core/i18n';
+import { formatNumber, useI18n } from '@/core/i18n';
 import { countsForPr } from '@/domain/services/records';
 import { estimateOneRepMax } from '@/domain/services/one-rep-max';
 import { setTypeIndex } from '@/domain/services/volume';
@@ -179,7 +179,7 @@ export function LibraryScreen() {
               <p class="text-xs uppercase tracking-wide text-muted">{t('library.bestE1rm')}</p>
               <p class="tnum text-xl font-bold text-ink">
                 {best > 0
-                  ? `${Math.round(fromKg(best, settings.unit) * 10) / 10} ${settings.unit}`
+                  ? `${formatNumber(fromKg(best, settings.unit), locale, 1)} ${settings.unit}`
                   : '—'}
               </p>
             </div>
@@ -199,7 +199,7 @@ export function LibraryScreen() {
                       class="flex items-center justify-between border-b border-line py-1.5 text-sm"
                     >
                       <span class="tnum text-ink">
-                        {set.weight} {set.unit} × {set.reps}
+                        {formatNumber(set.weight, locale, 2)} {set.unit} × {set.reps}
                       </span>
                       <span class="text-xs text-muted">{formatDate(set.completedAt, locale)}</span>
                     </div>

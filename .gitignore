@@ -17,3 +17,11 @@ android/keystore.properties
 # Only the repo-root IDE folder; android/.idea is tracked by the Capacitor template.
 /.idea/
 .DS_Store
+# Design working material stays local; DESIGN.md and .impeccable/design.json are tracked.
+.impeccable/shots/
+.impeccable/review/
+.impeccable/previews/
+.impeccable/mocks/
+
+# Local code intelligence index.
+.codegraph/

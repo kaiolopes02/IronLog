@@ -35,6 +35,7 @@ export function defaultSettings(): AppSettings {
   return {
     consentVersion: null,
     locale: APP_CONFIG.defaults.locale,
+    theme: APP_CONFIG.defaults.theme,
     unit: APP_CONFIG.defaults.unit,
     weekStartsOn: APP_CONFIG.defaults.weekStartsOn,
     restDefaultSec: APP_CONFIG.defaults.restDefaultSec,
@@ -159,9 +160,19 @@ export class SessionRepositoryDexie implements SessionRepository {
       .reverse()
       .first();
   }
-  async recent(limit: number): Promise<WorkoutSession[]> {
-    const sessions = await this.db.sessions.where('status').equals('completed').toArray();
-    return sessions.sort((a, b) => b.startedAt - a.startedAt).slice(0, limit);
+  recent(limit: number): Promise<WorkoutSession[]> {
+    return this.db.sessions
+      .where('[status+startedAt]')
+      .between(['completed', Dexie.minKey], ['completed', Dexie.maxKey])
+      .reverse()
+      .limit(limit)
+      .toArray();
+  }
+  since(since: number): Promise<WorkoutSession[]> {
+    return this.db.sessions
+      .where('[status+startedAt]')
+      .between(['completed', since], ['completed', Dexie.maxKey])
+      .toArray();
   }
   async put(session: WorkoutSession): Promise<void> {
     await this.db.sessions.put(session);

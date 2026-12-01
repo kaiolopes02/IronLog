@@ -3,6 +3,7 @@
 export type Id = string;
 export type WeightUnit = 'kg' | 'lb';
 export type LocaleCode = 'pt-BR' | 'en';
+export type ThemeMode = 'dark' | 'light';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
 export type RecordKindId = 'e1rm' | 'weight' | 'volume';
 
@@ -166,6 +167,7 @@ export interface SecurityRecord {
 export interface AppSettings {
   consentVersion: string | null;
   locale: LocaleCode;
+  theme: ThemeMode;
   unit: WeightUnit;
   weekStartsOn: 0 | 1;
   restDefaultSec: number;

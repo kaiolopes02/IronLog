@@ -41,6 +41,7 @@ export interface SessionRepository {
   get(id: string): Promise<WorkoutSession | undefined>;
   findActive(): Promise<WorkoutSession | undefined>;
   recent(limit: number): Promise<WorkoutSession[]>;
+  since(since: number): Promise<WorkoutSession[]>;
   put(session: WorkoutSession): Promise<void>;
   remove(id: string): Promise<void>;
 }

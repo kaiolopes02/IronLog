@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useApp } from '@/app/AppContext';
 import { APP_CONFIG } from '@/core/config/app.config';
-import { LOCALES, LOCALE_LABELS, useI18n, type Locale } from '@/core/i18n';
+import { formatNumber, LOCALES, LOCALE_LABELS, useI18n, type Locale } from '@/core/i18n';
 import { FORMULAS } from '@/domain/services/one-rep-max';
 import {
   checkExactAlarmPermission,
@@ -50,7 +50,12 @@ export function SettingsScreen() {
     setPersisted(granted);
     const estimate = await storageEstimate();
     if (estimate) {
-      setUsage(`${(estimate.usage / 1024 / 1024).toFixed(1)} MB / ${(estimate.quota / 1024 / 1024).toFixed(0)} MB`);
+      setUsage(
+        `${formatNumber(estimate.usage / 1024 / 1024, locale, 1)} MB / ${formatNumber(
+          estimate.quota / 1024 / 1024,
+          locale,
+        )} MB`,
+      );
     }
     toast(granted ? t('settings.persistenceGranted') : t('settings.persistenceDenied'));
   };
@@ -77,6 +82,18 @@ export function SettingsScreen() {
             options={[
               { value: 'kg', label: t('common.kg') },
               { value: 'lb', label: t('common.lb') },
+            ]}
+          />
+        </Section>
+
+        <Section title={t('settings.theme')}>
+          <Segmented
+            label={t('settings.theme')}
+            value={settings.theme}
+            onChange={(theme) => void updateSettings({ theme })}
+            options={[
+              { value: 'dark', label: t('settings.dark') },
+              { value: 'light', label: t('settings.light') },
             ]}
           />
         </Section>
@@ -164,7 +181,7 @@ export function SettingsScreen() {
           {settings.plateStock.map((plate) => (
             <div key={plate.id} class="flex items-center justify-between gap-2">
               <span class="tnum truncate text-sm text-ink">
-                {plate.weightKg} {t('common.kg')}
+                {formatNumber(plate.weightKg, locale, 2)} {t('common.kg')}
               </span>
               <div class="w-40 shrink-0">
                 <Stepper
@@ -198,20 +215,18 @@ export function SettingsScreen() {
                 onChange={(timerVibration) => void updateSettings({ timerVibration })}
               />
             </div>
-            {capabilities.native ? null : (
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-sm text-ink">{t('settings.timerNotifications')}</span>
-                <Toggle
-                  label={t('settings.timerNotifications')}
-                  checked={settings.timerNotifications}
-                  onChange={(checked) => {
-                    if (checked) void enableNotifications();
-                    else void updateSettings({ timerNotifications: false });
-                  }}
-                />
-              </div>
-            )}
-            {capabilities.notifications ? null : (
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm text-ink">{t('settings.timerNotifications')}</span>
+              <Toggle
+                label={t('settings.timerNotifications')}
+                checked={settings.timerNotifications}
+                onChange={(checked) => {
+                  if (checked) void enableNotifications();
+                  else void updateSettings({ timerNotifications: false });
+                }}
+              />
+            </div>
+            {capabilities.notifications || capabilities.native ? null : (
               <p class="text-xs text-muted">{t('settings.notificationsUnsupported')}</p>
             )}
             {capabilities.native && exactAlarm === false ? (
@@ -235,7 +250,9 @@ export function SettingsScreen() {
             <div class="flex flex-wrap gap-1.5">
               <Badge tone={capabilities.wakeLock ? 'success' : 'neutral'}>Wake Lock</Badge>
               <Badge tone={capabilities.vibrate ? 'success' : 'neutral'}>Vibration</Badge>
-              <Badge tone={capabilities.notifications ? 'success' : 'neutral'}>Notifications</Badge>
+              <Badge tone={capabilities.notifications || capabilities.native ? 'success' : 'neutral'}>
+                Notifications
+              </Badge>
               <Badge tone={capabilities.webAuthn ? 'success' : 'neutral'}>WebAuthn</Badge>
               <Badge tone={capabilities.serviceWorker ? 'success' : 'neutral'}>Service Worker</Badge>
             </div>

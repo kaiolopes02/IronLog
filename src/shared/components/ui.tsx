@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { useI18n } from '@/core/i18n';
 
 export type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger' | 'subtle';
 
@@ -11,10 +12,10 @@ type ButtonProps = JSX.IntrinsicElements['button'] & {
 };
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary active:bg-primary/90',
+  primary: 'bg-ink text-bg active:bg-ink/90',
   outline: 'border border-line bg-surface text-ink active:bg-raised',
   ghost: 'text-muted active:bg-surface',
-  danger: 'bg-danger text-white active:bg-danger/90',
+  danger: 'bg-danger-strong text-on-danger active:bg-danger-strong/90',
   subtle: 'bg-raised text-ink active:bg-line',
 };
 
@@ -31,7 +32,7 @@ export function Button({
     <button
       type={type}
       {...rest}
-      class={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40 disabled:pointer-events-none ${
+      class={`inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40 disabled:pointer-events-none ${
         size === 'lg' ? 'min-h-[56px] px-5 text-base' : 'min-h-touch px-4 text-sm'
       } ${block ? 'w-full' : ''} ${VARIANTS[variant]} ${extra ?? ''}`}
     >
@@ -52,7 +53,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       {...rest}
-      class={`inline-flex min-h-touch min-w-touch items-center justify-center rounded-lg text-muted transition-colors duration-150 active:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 ${
+      class={`inline-flex min-h-touch min-w-touch items-center justify-center rounded-control text-muted transition-colors duration-150 active:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 ${
         extra ?? ''
       }`}
     >
@@ -69,7 +70,7 @@ export function Card({
   class?: string;
 }) {
   return (
-    <div class={`rounded-xl border border-line bg-surface p-4 ${extra ?? ''}`}>{children}</div>
+    <div class={`rounded-card border border-line bg-surface p-4 ${extra ?? ''}`}>{children}</div>
   );
 }
 
@@ -85,7 +86,7 @@ export function Section({
   return (
     <section class="space-y-3">
       <header class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">{title}</h2>
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{title}</h2>
         {action}
       </header>
       {children}
@@ -96,9 +97,11 @@ export function Section({
 export function Badge({
   children,
   tone = 'neutral',
+  class: extra,
 }: {
   children: ComponentChildren;
   tone?: 'neutral' | 'primary' | 'success';
+  class?: string;
 }) {
   const tones = {
     neutral: 'border-line bg-raised text-muted',
@@ -107,7 +110,7 @@ export function Badge({
   } as const;
   return (
     <span
-      class={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tones[tone]}`}
+      class={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tones[tone]} ${extra ?? ''}`}
     >
       {children}
     </span>
@@ -125,9 +128,9 @@ export function Stat({
 }) {
   return (
     <div class="rounded-xl border border-line bg-surface p-3">
-      <p class="text-xs uppercase tracking-wide text-muted">{label}</p>
-      <p class="tnum mt-1 text-xl font-bold text-ink">{value}</p>
-      {hint ? <p class="mt-0.5 text-xs text-muted">{hint}</p> : null}
+      <p class="text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p class="tnum mt-1 font-display text-2xl font-semibold leading-none text-ink">{value}</p>
+      {hint ? <p class="mt-1 text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -157,7 +160,7 @@ export function TextInput({
   return (
     <input
       {...rest}
-      class={`min-h-touch w-full rounded-lg border border-line bg-raised px-3 text-base text-ink placeholder:text-muted focus:border-primary focus:outline-none ${
+      class={`min-h-touch w-full rounded-control border border-line bg-raised px-3 text-base text-ink placeholder:text-muted focus:border-primary focus:outline-none ${
         extra ?? ''
       }`}
     />
@@ -172,7 +175,7 @@ export function Select({
   return (
     <select
       {...rest}
-      class={`min-h-touch w-full appearance-none rounded-lg border border-line bg-raised px-3 text-base text-ink focus:border-primary focus:outline-none ${
+      class={`min-h-touch w-full appearance-none rounded-control border border-line bg-raised px-3 text-base text-ink focus:border-primary focus:outline-none ${
         extra ?? ''
       }`}
     >
@@ -193,7 +196,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} class="flex gap-1 rounded-lg border border-line bg-surface p-1">
+    <div role="group" aria-label={label} class="flex gap-1 rounded-control border border-line bg-surface p-1">
       {options.map((option) => (
         <button
           key={option.value}
@@ -267,7 +270,7 @@ export function EmptyState({
   action?: ComponentChildren;
 }) {
   return (
-    <div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line px-4 py-8 text-center">
+    <div class="flex flex-col items-center gap-3 rounded-card border border-dashed border-line px-4 py-8 text-center">
       <p class="text-sm font-medium text-ink">{title}</p>
       {hint ? <p class="text-xs text-muted">{hint}</p> : null}
       {action}
@@ -292,6 +295,7 @@ export function Sheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const { t } = useI18n();
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -352,7 +356,7 @@ export function Sheet({
       ) : (
         <button
           type="button"
-          aria-label="close"
+          aria-label={t('common.close')}
           onClick={onClose}
           class="absolute inset-0 bg-black/75"
         />
@@ -363,12 +367,12 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        class="relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-surface focus:outline-none"
+        class="relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-sheet border border-line bg-surface focus:outline-none"
       >
         <div class="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-4 py-3">
           <h2 class="text-base font-semibold text-ink">{title}</h2>
           {persistent ? null : (
-            <IconButton label="close" onClick={onClose}>
+            <IconButton label={t('common.close')} onClick={onClose}>
               <span class="text-xl leading-none">×</span>
             </IconButton>
           )}
@@ -390,10 +394,10 @@ export function Header({
   action?: ComponentChildren;
 }) {
   return (
-    <header class="flex items-start justify-between gap-3 px-4 pb-2 pt-4">
+    <header class="flex items-start justify-between gap-3 px-4 pb-2 pt-5">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight text-ink">{title}</h1>
-        {subtitle ? <p class="text-xs text-muted">{subtitle}</p> : null}
+        <h1 class="text-[30px] font-semibold leading-[1.05] tracking-[-0.025em] text-ink">{title}</h1>
+        {subtitle ? <p class="mt-1 text-xs text-muted">{subtitle}</p> : null}
       </div>
       {action}
     </header>

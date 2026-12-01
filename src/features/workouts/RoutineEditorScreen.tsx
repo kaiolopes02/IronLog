@@ -5,7 +5,7 @@ import { useI18n } from '@/core/i18n';
 import type { Routine, RoutineDay } from '@/domain/entities';
 import { ExercisePicker } from '@/features/workouts/ExercisePicker';
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery';
-import { Badge, Button, Card, Field, Header, IconButton, Select, TextInput } from '@/shared/components/ui';
+import { Badge, Button, Card, EmptyState, Field, Header, IconButton, Select, TextInput } from '@/shared/components/ui';
 import { IconTrash } from '@/shared/components/icons';
 import { newId } from '@/shared/utils/id';
 import { exerciseLabel } from '@/shared/utils/labels';
@@ -28,7 +28,7 @@ export function RoutineEditorScreen() {
   const splits = useLiveQuery(() => services.repos.catalog.splits(), [services.repos], []);
   const exercises = useLiveQuery(() => services.repos.exercises.all(), [services.repos], []);
   const existing = useLiveQuery(
-    () => (id ? services.repos.routines.get(id) : Promise.resolve(undefined)),
+    async () => (id ? ((await services.repos.routines.get(id)) ?? null) : null),
     [services.repos, id],
   );
 
@@ -70,6 +70,18 @@ export function RoutineEditorScreen() {
     toast(t('common.save'));
     navigate('/workouts');
   };
+
+  if (id && existing === null) {
+    return (
+      <div class="space-y-4 p-4">
+        <Header title={t('routines.title')} />
+        <EmptyState
+          title={t('common.empty')}
+          action={<Button onClick={() => navigate('/workouts')}>{t('routines.title')}</Button>}
+        />
+      </div>
+    );
+  }
 
   if (!draft) {
     return <p class="p-4 text-sm text-muted">{t('common.loading')}</p>;

@@ -35,7 +35,7 @@ function NavBar({ route }: { route: Route }) {
       aria-label="IronLog"
       class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg safe-bottom"
     >
-      <div class="mx-auto flex max-w-xl items-stretch">
+      <div class="mx-auto flex w-full max-w-xl items-stretch lg:max-w-5xl">
         {NAV_ITEMS.map(({ path, labelKey, Icon }) => {
           const active = isActive(route, path);
           return (
@@ -61,36 +61,47 @@ function NavBar({ route }: { route: Route }) {
 function CurrentScreen({ route }: { route: Route }) {
   const { t } = useI18n();
   const [first] = route.segments;
+  let screen: JSX.Element;
+
   switch (first) {
     case undefined:
-      return <HomeScreen />;
+      screen = <HomeScreen />;
+      break;
     case 'session':
-      return <ActiveWorkoutScreen />;
+      screen = <ActiveWorkoutScreen />;
+      break;
     case 'workouts':
-      if (route.segments[1] === 'edit') return <RoutineEditorScreen />;
-      return <WorkoutsScreen />;
+      screen = route.segments[1] === 'edit' ? <RoutineEditorScreen /> : <WorkoutsScreen />;
+      break;
     case 'library':
-      return <LibraryScreen />;
+      screen = <LibraryScreen />;
+      break;
     case 'body':
-      return <BodyScreen />;
+      screen = <BodyScreen />;
+      break;
     case 'settings':
-      return <SettingsScreen />;
+      screen = <SettingsScreen />;
+      break;
     case 'progress':
-      return (
+      screen = (
         <Suspense fallback={<p class="p-4 text-sm text-muted">{t('common.loading')}</p>}>
           <ProgressScreen />
         </Suspense>
       );
+      break;
     default:
-      return <p class="p-4 text-sm text-muted">{t('common.empty')}</p>;
+      screen = <p class="p-4 text-sm text-muted">{t('common.empty')}</p>;
   }
+
+  if (first === undefined) return screen;
+  return <div class="mx-auto w-full max-w-xl">{screen}</div>;
 }
 
 export function Shell(): JSX.Element {
   const route = useRoute();
 
   return (
-    <div class="mx-auto flex min-h-screen w-full max-w-xl flex-col bg-bg">
+    <div class="mx-auto flex min-h-screen w-full max-w-5xl flex-col bg-bg">
       <main class="flex flex-1 flex-col pb-[calc(64px+env(safe-area-inset-bottom))]">
         <CurrentScreen route={route} />
       </main>

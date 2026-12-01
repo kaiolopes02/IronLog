@@ -17,6 +17,11 @@ export function WorkoutsScreen() {
   const history = useLiveQuery(() => services.repos.sessions.recent(20), [services.repos], []);
 
   const startDay = async (routineId: string, dayId: string, name: string, exerciseIds: string[]) => {
+    if (await services.repos.sessions.findActive()) {
+      toast(t('home.resumeHint'));
+      navigate('/session');
+      return;
+    }
     await startSession(services.repos, { name, routineId, dayId, exerciseIds });
     navigate('/session');
   };
@@ -124,7 +129,7 @@ export function WorkoutsScreen() {
       </div>
 
       <section class="space-y-2 px-4">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
           {t('workout.history')}
         </h2>
         {history.length === 0 ? (
@@ -140,7 +145,11 @@ export function WorkoutsScreen() {
                 <p class="text-[11px] text-muted">{formatDateTime(session.startedAt, locale)}</p>
               </div>
               <div class="flex shrink-0 items-center gap-1">
-                <Badge>{formatDurationShort((session.finishedAt ?? 0) - session.startedAt)}</Badge>
+                <Badge>
+                  {formatDurationShort(
+                    session.finishedAt ? session.finishedAt - session.startedAt : 0,
+                  )}
+                </Badge>
                 <IconButton label={t('workout.reopen')} onClick={() => void reopen(session)}>
                   <IconPlay size={16} />
                 </IconButton>

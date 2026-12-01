@@ -11,7 +11,7 @@ describe('Sheet', () => {
       </Sheet>,
     );
 
-    const [backdrop] = screen.getAllByLabelText('close');
+    const [backdrop] = screen.getAllByLabelText('Fechar');
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledTimes(1);
 
@@ -27,7 +27,7 @@ describe('Sheet', () => {
       </Sheet>,
     );
 
-    expect(screen.queryByLabelText('close')).toBeNull();
+    expect(screen.queryByLabelText('Fechar')).toBeNull();
     const dialog = screen.getByRole('dialog', { name: 'Teste' });
     const action = screen.getByText('Ação');
     expect(document.activeElement).toBe(dialog);

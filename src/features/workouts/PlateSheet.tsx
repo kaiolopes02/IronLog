@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useApp } from '@/app/AppContext';
-import { useI18n } from '@/core/i18n';
+import { formatNumber, useI18n } from '@/core/i18n';
 import { distributePlates, loadTotalKg } from '@/domain/services/plates';
 import { Stepper } from '@/shared/components/Stepper';
 import { Button, Sheet } from '@/shared/components/ui';
@@ -15,7 +15,7 @@ export interface PlateSheetProps {
 
 export function PlateSheet({ open, onClose, initialWeight, unit }: PlateSheetProps) {
   const { settings } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [target, setTarget] = useState(initialWeight);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function PlateSheet({ open, onClose, initialWeight, unit }: PlateSheetPro
   const targetKg = convert(target, unit, 'kg');
   const solution = distributePlates(targetKg, settings.barWeightKg, settings.plateStock);
   const totalKg = loadTotalKg(settings.barWeightKg, solution);
-  const display = (kg: number) => `${Math.round(convert(kg, 'kg', unit) * 100) / 100} ${unit}`;
+  const display = (kg: number) => `${formatNumber(convert(kg, 'kg', unit), locale, 2)} ${unit}`;
 
   return (
     <Sheet open={open} title={t('plates.title')} onClose={onClose}>

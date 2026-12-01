@@ -31,6 +31,44 @@ export function countsForPr(set: WorkoutSet, setTypes: Record<string, SetType>):
   return type ? type.countsForPR : true;
 }
 
+export interface BestRecord {
+  exerciseId: string;
+  kindId: RecordKindId;
+  value: number;
+  achievedAt: number;
+}
+
+/**
+ * All-time best per exercise and rule. The Progress screen needs the complete
+ * history, not only the current year, and both rules the README promises.
+ */
+export function bestRecords(
+  sets: readonly WorkoutSet[],
+  setTypes: Record<string, SetType>,
+  formulaId: string,
+  limit: number = Number.POSITIVE_INFINITY,
+): BestRecord[] {
+  const best = new Map<string, BestRecord>();
+  for (const set of sets) {
+    if (!countsForPr(set, setTypes)) continue;
+    for (const rule of RECORD_RULES) {
+      const value = rule.metric(set, formulaId);
+      if (value <= 0) continue;
+      const key = `${rule.id}:${set.exerciseId}`;
+      const previous = best.get(key);
+      if (!previous || value > previous.value) {
+        best.set(key, {
+          exerciseId: set.exerciseId,
+          kindId: rule.id,
+          value: Math.round(value * 10) / 10,
+          achievedAt: set.completedAt,
+        });
+      }
+    }
+  }
+  return [...best.values()].sort((a, b) => b.value - a.value).slice(0, limit);
+}
+
 function bestByRule(
   sets: readonly WorkoutSet[],
   rule: RecordRule,

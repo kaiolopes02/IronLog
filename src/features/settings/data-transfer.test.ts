@@ -6,6 +6,7 @@ import { seedDatabase, defaultSettings } from '@/core/database/repositories';
 import { base64ToBytes, bytesToBase64 } from '@/shared/utils/base64';
 import {
   buildBackup,
+  importErrorMessage,
   parseBackup,
   restoreBackup,
   serializeBackup,
@@ -177,6 +178,23 @@ function backupWith(table: string, row: unknown): BackupFile {
   return { app: 'ironlog', version: 1, exportedAt: '', data: { [table]: [row] } };
 }
 
+describe('import error messages', () => {
+  const t = (key: string) => key;
+
+  it('distinguishes a corrupt file, a newer backup and a missing password', () => {
+    expect(importErrorMessage(new Error('invalid file'), t)).toBe('settings.invalidFile');
+    expect(importErrorMessage(new Error('invalid backup'), t)).toBe('settings.invalidFile');
+    expect(importErrorMessage(new Error('backup from a newer version'), t)).toBe(
+      'settings.newerVersion',
+    );
+    expect(importErrorMessage(new Error('password required'), t)).toBe('settings.passwordRequired');
+  });
+
+  it('falls back to the wrong-password message for decryption failures', () => {
+    expect(importErrorMessage(new Error('OperationError'), t)).toBe('settings.wrongPassword');
+  });
+});
+
 describe('backup row validation', () => {
   it('accepts one valid row in every table', async () => {
     for (const [table, row] of Object.entries(VALID_ROWS)) {
@@ -198,5 +216,46 @@ describe('backup row validation', () => {
       );
       expect(await db.exercises.count(), table).toBe(before);
     }
+  });
+
+  it('accepts a consistent partial backup', async () => {
+    await restoreBackup(db, {
+      app: 'ironlog',
+      version: 1,
+      exportedAt: '',
+      data: {
+        exercises: [VALID_ROWS.exercises],
+        sets: [VALID_ROWS.sets],
+      },
+    });
+    expect(await db.sets.count()).toBe(1);
+  });
+
+  it('rejects a set pointing at a missing exercise', async () => {
+    await expect(
+      restoreBackup(db, {
+        app: 'ironlog',
+        version: 1,
+        exportedAt: '',
+        data: {
+          exercises: [VALID_ROWS.exercises],
+          sets: [{ ...VALID_ROWS.sets, exerciseId: 'missing' }],
+        },
+      }),
+    ).rejects.toThrow('invalid backup');
+  });
+
+  it('rejects vault rows restored without the security row', async () => {
+    await expect(
+      restoreBackup(db, {
+        app: 'ironlog',
+        version: 1,
+        exportedAt: '',
+        data: {
+          vault: [VALID_ROWS.vault],
+          security: [],
+        },
+      }),
+    ).rejects.toThrow('invalid backup');
   });
 });

@@ -39,7 +39,7 @@ export function UnlockScreen() {
   };
 
   return (
-    <div class="flex min-h-screen flex-col justify-center gap-5 px-5">
+    <div class="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-5 px-5">
       <div class="flex flex-col items-center gap-2 text-primary">
         <IconLock size={40} />
         <h1 class="text-xl font-bold text-ink">{t('security.unlockTitle')}</h1>

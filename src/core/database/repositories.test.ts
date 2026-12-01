@@ -94,6 +94,32 @@ describe('repositories', () => {
     expect(recent.map((item) => item.id)).toEqual(['b', 'a']);
   });
 
+  it('limits completed sessions to the newest N', async () => {
+    for (const [id, startedAt] of [
+      ['a', 1_000],
+      ['b', 3_000],
+      ['c', 5_000],
+    ] as const) {
+      await repos.sessions.put(
+        session({ id, status: 'completed', startedAt, finishedAt: startedAt + 500 }),
+      );
+    }
+    const recent = await repos.sessions.recent(2);
+    expect(recent.map((item) => item.id)).toEqual(['c', 'b']);
+  });
+
+  it('returns only completed sessions since a timestamp', async () => {
+    await repos.sessions.put(
+      session({ id: 'old', status: 'completed', startedAt: 1_000, finishedAt: 1_500 }),
+    );
+    await repos.sessions.put(
+      session({ id: 'new', status: 'completed', startedAt: 3_000, finishedAt: 3_500 }),
+    );
+    await repos.sessions.put(session({ id: 'active', startedAt: 4_000 }));
+    const since = await repos.sessions.since(2_000);
+    expect(since.map((item) => item.id)).toEqual(['new']);
+  });
+
   it('returns the last completed sets for an exercise, skipping pending ones', async () => {
     await repos.sets.putMany([
       makeSet({ id: 's1', completedAt: 1_000 }),

@@ -103,6 +103,7 @@ function isSettings(value: unknown): boolean {
   return (
     isNullableStr(value.consentVersion) &&
     (value.locale === 'pt-BR' || value.locale === 'en') &&
+    isOptional((theme) => theme === 'dark' || theme === 'light')(value.theme) &&
     (value.unit === 'kg' || value.unit === 'lb') &&
     (value.weekStartsOn === 0 || value.weekStartsOn === 1) &&
     isNum(value.restDefaultSec) &&
@@ -259,6 +260,99 @@ function hasPrimaryKey(value: unknown): boolean {
   return isRecord(value) && (typeof value.id === 'string' || typeof value.key === 'string');
 }
 
+function rowsOf(backup: BackupFile, table: string): Record<string, unknown>[] {
+  const rows = backup.data[table];
+  return Array.isArray(rows) ? rows.filter(isRecord) : [];
+}
+
+function idsOf(backup: BackupFile, table: string): Set<string> {
+  return new Set(
+    rowsOf(backup, table)
+      .map((row) => row.id)
+      .filter((id): id is string => typeof id === 'string'),
+  );
+}
+
+/**
+ * A full backup must be internally consistent. Partial backups skip a check
+ * when the referenced table is absent, so a single-table restore still works;
+ * a complete restore is where orphans become visible.
+ */
+function assertReferences(backup: BackupFile): void {
+  const invalid = () => {
+    throw new Error('invalid backup');
+  };
+  const has = (table: string) => Array.isArray(backup.data[table]);
+  const exerciseIds = has('exercises') ? idsOf(backup, 'exercises') : null;
+  const sessionIds = has('sessions') ? idsOf(backup, 'sessions') : null;
+  const setTypeIds = has('setTypes') ? idsOf(backup, 'setTypes') : null;
+  const splitIds = has('splits') ? idsOf(backup, 'splits') : null;
+  const metricTypeIds = has('metricTypes') ? idsOf(backup, 'metricTypes') : null;
+  const vaultIds = has('vault') ? idsOf(backup, 'vault') : null;
+
+  if (has('sets')) {
+    for (const set of rowsOf(backup, 'sets')) {
+      if (exerciseIds && !exerciseIds.has(String(set.exerciseId))) invalid();
+      if (sessionIds && !sessionIds.has(String(set.sessionId))) invalid();
+      if (setTypeIds && !setTypeIds.has(String(set.setTypeId))) invalid();
+    }
+  }
+
+  if (has('sessions')) {
+    for (const session of rowsOf(backup, 'sessions')) {
+      if (exerciseIds && Array.isArray(session.exerciseIds)) {
+        for (const id of session.exerciseIds) {
+          if (!exerciseIds.has(String(id))) invalid();
+        }
+      }
+      const timer = isRecord(session.timer) ? session.timer : null;
+      if (timer && exerciseIds && typeof timer.exerciseId === 'string') {
+        if (!exerciseIds.has(timer.exerciseId)) invalid();
+      }
+      if (vaultIds && typeof session.noteRef === 'string' && !vaultIds.has(session.noteRef)) {
+        invalid();
+      }
+    }
+  }
+
+  if (has('routines')) {
+    for (const routine of rowsOf(backup, 'routines')) {
+      if (splitIds && !splitIds.has(String(routine.splitId))) invalid();
+      if (exerciseIds && Array.isArray(routine.days)) {
+        for (const day of routine.days) {
+          if (!isRecord(day) || !Array.isArray(day.exerciseIds)) continue;
+          for (const id of day.exerciseIds) {
+            if (!exerciseIds.has(String(id))) invalid();
+          }
+        }
+      }
+    }
+  }
+
+  if (has('bodyMetrics')) {
+    for (const metric of rowsOf(backup, 'bodyMetrics')) {
+      if (metricTypeIds && !metricTypeIds.has(String(metric.typeId))) invalid();
+      if (vaultIds && typeof metric.noteRef === 'string' && !vaultIds.has(metric.noteRef)) {
+        invalid();
+      }
+    }
+  }
+
+  // Encrypted notes without the security row can never be decrypted.
+  if (has('vault') && has('security') && rowsOf(backup, 'vault').length > 0) {
+    if (rowsOf(backup, 'security').length === 0) invalid();
+  }
+}
+
+/** Distinct message per failure: a bad password must not read like a corrupt file. */
+export function importErrorMessage(error: unknown, t: (key: string) => string): string {
+  const message = error instanceof Error ? error.message : '';
+  if (message === 'password required') return t('settings.passwordRequired');
+  if (message === 'backup from a newer version') return t('settings.newerVersion');
+  if (message === 'invalid file' || message === 'invalid backup') return t('settings.invalidFile');
+  return t('settings.wrongPassword');
+}
+
 export async function restoreBackup(db: IronLogDb, backup: BackupFile): Promise<void> {
   for (const table of db.tables) {
     const rows = backup.data[table.name];
@@ -266,6 +360,7 @@ export async function restoreBackup(db: IronLogDb, backup: BackupFile): Promise<
     const check = ROW_CHECKS[table.name] ?? hasPrimaryKey;
     if (!Array.isArray(rows) || !rows.every(check)) throw new Error('invalid backup');
   }
+  assertReferences(backup);
   await db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) {
       await table.clear();

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { getLocale, useI18n } from '@/core/i18n';
 import { IconMinus, IconPlus } from '@/shared/components/icons';
 
 export interface StepperProps {
@@ -17,9 +18,11 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function format(value: number, decimals: number): string {
+function format(value: number, decimals: number, locale: string): string {
   if (Number.isInteger(value)) return String(value);
-  return value.toFixed(decimals);
+  const fixed = value.toFixed(decimals);
+  const trimmed = fixed.includes('.') ? fixed.replace(/0+$/, '').replace(/\.$/, '') : fixed;
+  return locale === 'pt-BR' ? trimmed.replace('.', ',') : trimmed;
 }
 
 /**
@@ -37,24 +40,25 @@ export function Stepper({
   decimals = 2,
   compact,
 }: StepperProps) {
-  const [text, setText] = useState(() => format(value, decimals));
+  const [text, setText] = useState(() => format(value, decimals, getLocale()));
   const editing = useRef(false);
+  const { locale } = useI18n();
 
   useEffect(() => {
     // A late value echo (DB round-trip) must not rewrite text the user is
     // editing; blur normalizes it.
     if (editing.current) return;
-    setText(format(value, decimals));
-  }, [value, decimals]);
+    setText(format(value, decimals, locale));
+  }, [value, decimals, locale]);
 
   const commit = (raw: string) => {
     const parsed = Number(raw.replace(',', '.'));
     if (!Number.isFinite(parsed)) {
-      setText(format(value, decimals));
+      setText(format(value, decimals, locale));
       return;
     }
     const next = clamp(parsed, min, max);
-    setText(format(next, decimals));
+    setText(format(next, decimals, locale));
     if (next !== value) onChange(next);
   };
 
@@ -73,7 +77,7 @@ export function Stepper({
     const typed = Number(text.replace(',', '.'));
     const base = Number.isFinite(typed) ? clamp(typed, min, max) : value;
     const next = Math.round(clamp(base + step * direction, min, max) * 1000) / 1000;
-    setText(format(next, decimals));
+    setText(format(next, decimals, locale));
     onChange(next);
   };
 
@@ -83,7 +87,7 @@ export function Stepper({
         {label}
         {suffix ? ` · ${suffix}` : ''}
       </span>
-      <div class="flex items-stretch overflow-hidden rounded-lg border border-line bg-raised">
+      <div class="flex items-stretch overflow-hidden rounded-control border border-line bg-raised">
         <button
           type="button"
           aria-label={`${label} -`}
@@ -110,7 +114,7 @@ export function Stepper({
               if (event.key === 'Enter') commit(event.currentTarget.value);
             }}
             class={`tnum w-full min-w-0 bg-transparent px-1 text-center font-bold text-ink focus:outline-none ${
-              compact ? 'text-base' : 'text-xl'
+              compact ? 'text-sm' : 'text-xl'
             }`}
           />
         </div>

@@ -31,7 +31,8 @@ O projeto é uma **PWA instalável** (funciona no browser, offline, via Service 
 
 ### Início
 - Saudação, estado *offline* e atalho para retomar o treino em andamento.
-- Estatísticas da semana: **número de treinos**, **volume total** (calculado em kg; ver *Limitações conhecidas*) e **sequência de dias** (streak).
+- Estatísticas da semana em formato de registo: **número de treinos**, **volume total** e **sequência de dias** (streak).
+- **A tua linha**: volume diário da semana desenhado como uma linha de progresso, com a estação de hoje destacada.
 - Acesso rápido às rotinas (as duas primeiras) e ao histórico recente.
 - "Início rápido": cria um treino livre com um toque.
 
@@ -64,7 +65,7 @@ O projeto é uma **PWA instalável** (funciona no browser, offline, via Service 
 
 ### Progresso
 - **e1RM por exercício** com gráfico de linha (fórmulas **Epley** e **Brzycki**, configuráveis).
-- **Volume semanal** por grupo muscular e total.
+- **Volume semanal** por grupo muscular e total, com uma linha de progresso de 12 semanas.
 - **Heatmap anual** de sessões concluídas.
 - **Recordes pessoais** calculados por duas regras — **e1RM** e **peso levantado** — ordenados por desempenho.
 - Avisos honestos quando há dados insuficientes para um gráfico fiável (em vez de desenhar uma curva enganosa).
@@ -76,6 +77,7 @@ O projeto é uma **PWA instalável** (funciona no browser, offline, via Service 
 
 ### Definições
 - Unidades **kg / lb**, com conversão nas séries e nos gráficos.
+- Tema **escuro** (identidade principal) ou **claro**, ambos com a mesma paleta de papel quente.
 - Idioma **pt-BR / English**.
 - Início da semana (segunda ou domingo).
 - Fórmula de 1RM.
@@ -101,7 +103,7 @@ O projeto é uma **PWA instalável** (funciona no browser, offline, via Service 
 
 ### Offline, idioma e privacidade
 - Service Worker com precache e atualização automática: a app abre e funciona sem rede.
-- Duas línguas completas (pt-BR e en, 366 chaves em cada).
+- Duas línguas completas (pt-BR e en, 377 chaves em cada).
 - **Sem chamadas de rede da aplicação**: não há API, analytics, crash reporting, contas nem sincronização na cloud. O Service Worker apenas descarrega recursos da própria origem para o cache offline.
 
 ---
@@ -112,7 +114,10 @@ O projeto é uma **PWA instalável** (funciona no browser, offline, via Service 
 | --- | --- |
 | UI | Preact 11 + TypeScript 6 (JSX com alias `@/`) |
 | Build | Vite 8 + `@preact/preset-vite` |
-| Estilos | Tailwind CSS 3 (tema escuro, alvos de toque ≥ 44 px, `safe-area-inset`) |
+| Estilos | Tailwind CSS 3 (tema de papel quente, claro/escuro, alvos de toque ≥ 44 px, `safe-area-inset`) |
+| Tipografia | Spectral (títulos) + Source Sans 3 (corpo e números), servidas localmente |
+| Marca | Haltere refinado em SVG; ícones PWA/Android gerados por `scripts/gen-icons.mjs` |
+| Design | [`DESIGN.md`](./DESIGN.md) — tokens, regras e componentes |
 | Gráficos | uPlot |
 | Estado/dados | Dexie 4 (IndexedDB) com `useLiveQuery` para reatividade |
 | PWA | `vite-plugin-pwa` + Workbox |
@@ -209,7 +214,7 @@ cd android && ./gradlew assembleDebug
 # APK: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Permissões pedidas: notificações (Android 13+), alarmes exatos (Android 12+), vibração e wake lock. Sem alarmes exatos o alarme de descanso funciona, mas pode atrasar alguns minutos.
+Permissões pedidas: notificações (Android 13+, apenas quando ativa o interruptor em Ajustes), alarmes exatos (Android 12+), vibração e wake lock. Sem alarmes exatos o alarme de descanso funciona, mas pode atrasar alguns minutos.
 
 O CI compila o APK e publica-o na Release do GitHub quando é criada uma tag `v*.*.*`, ou quando o workflow `Build Android APK` é executado manualmente (*workflow_dispatch*, com tag opcional). **Um push normal para `main` não publica APK nem release.**
 
@@ -244,7 +249,6 @@ Para atualizar releases/APKs é preciso criar uma tag (`v1.2.3`) ou correr o wor
 - Os dados da PWA e os do APK **não são partilhados** — é preciso exportar/importar manualmente.
 - O alarme do browser depende de a notificação estar autorizada e do browser estar vivo; o APK usa o alarme do sistema operativo.
 - O canal de notificação `rest-v2` fica com o **som por omissão do sistema** (o plugin só define um som quando lhe é dado um); a vibração está ativa.
-- O **volume do ecrã Início é calculado em kg** e apresentado com a unidade configurada — em modo `lb` o valor não é convertido.
 - A **calculadora de discos** assume que o stock configurado (pares por peso) está disponível para montar **cada lado** da barra; ajuste o stock em Definições se tiver menos discos.
 - A **passkey** é local e serve de marcador de presença; não autentica em nenhum serviço remoto e não substitui o PIN no bloqueio do cofre.
 - O repositório ainda não tem ficheiro `LICENSE` — até existir, não há licença declarada para reutilização do código.

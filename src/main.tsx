@@ -9,8 +9,8 @@ function renderFatal(root: HTMLElement, message: string): void {
   root.textContent = '';
   const box = document.createElement('div');
   box.style.padding = '24px';
-  box.style.color = '#F5F5F5';
-  box.style.fontFamily = 'system-ui, sans-serif';
+  box.style.color = 'rgb(var(--ink))';
+  box.style.fontFamily = '"Source Sans 3", system-ui, sans-serif';
   const title = document.createElement('p');
   title.style.fontWeight = '700';
   title.textContent = 'IronLog';

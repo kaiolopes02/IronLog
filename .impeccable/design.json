@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: IronLog",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "#141311",
+        "tonalRamp": ["#0E0D0B", "#141311", "#1D1B17", "#27231C", "#3B352B", "#6B6458", "#A39B8C", "#D8D1C3"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Charcoal Sheet",
+        "canonical": "#1D1B17",
+        "tonalRamp": ["#141311", "#1D1B17", "#27231C", "#3B352B", "#5A5246", "#80786B", "#B3AA9B", "#E2DACC"]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Charcoal",
+        "canonical": "#27231C",
+        "tonalRamp": ["#1D1B17", "#27231C", "#332E25", "#3B352B", "#5D5548", "#857C6D", "#B9B0A1", "#E5DECF"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#3B352B",
+        "tonalRamp": ["#27231C", "#332F27", "#3B352B", "#4D4639", "#6A6253", "#918877", "#BDB4A4", "#E6DFD1"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Paper Ink",
+        "canonical": "#F6F1E6",
+        "tonalRamp": ["#2A261F", "#4A4439", "#6D6658", "#918878", "#B7AE9C", "#D6CEBD", "#EAE3D5", "#F6F1E6"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#ADA595",
+        "tonalRamp": ["#3D382E", "#5A5347", "#766E60", "#928979", "#ADA595", "#C5BEB0", "#DDD7CA", "#F0EBE1"]
+      },
+      "rust": {
+        "role": "primary",
+        "displayName": "Rust Margin",
+        "canonical": "#E06A57",
+        "tonalRamp": ["#3A1813", "#5A241C", "#7E3025", "#A33E30", "#C84E3D", "#E06A57", "#F1A091", "#F9D3CA"]
+      },
+      "rust-deep": {
+        "role": "primary",
+        "displayName": "Deep Rust",
+        "canonical": "#AC3729",
+        "tonalRamp": ["#2C0E0A", "#441611", "#611F17", "#7E281E", "#962F24", "#AC3729", "#D76B5C", "#F2B6AC"]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Completed Green",
+        "canonical": "#7FC79A",
+        "tonalRamp": ["#12301F", "#1C4A30", "#276642", "#337F53", "#4C9E6C", "#7FC79A", "#B2E2C4", "#E0F4E8"]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Destructive Rust",
+        "canonical": "#F08A7F",
+        "tonalRamp": ["#3F1511", "#5F211A", "#7F2C23", "#A23A2D", "#C85041", "#F08A7F", "#F7B8B1", "#FCE2DF"]
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#F6F2E9",
+        "tonalRamp": ["#2A261F", "#4C4639", "#6E6657", "#918878", "#B8B09F", "#D6CFC1", "#E9E3D8", "#F6F2E9"]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#FFFDF7",
+        "tonalRamp": ["#2E2A22", "#514A3D", "#746B5A", "#988E7B", "#BDB3A0", "#DCD4C4", "#F0EADB", "#FFFDF7"]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Black Ink",
+        "canonical": "#1C1A15",
+        "tonalRamp": ["#1C1A15", "#3A352B", "#5A5346", "#7A7261", "#9C9380", "#BCB3A1", "#D9D2C3", "#F4EFE5"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Spectral Display",
+        "purpose": "Screen titles, session names, and large figures. Never controls or body copy."
+      },
+      "body": {
+        "displayName": "Source Sans 3 Body",
+        "purpose": "All working copy, controls, labels, and dense lists."
+      },
+      "label": {
+        "displayName": "Ledger Label",
+        "purpose": "Uppercase section eyebrows, column headers, and station labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "route-draw",
+        "value": "stroke-dashoffset 1 to 0 over 900ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "The one authored moment: the weekly route line draws when it enters the screen. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "state-shift",
+        "value": "150ms ease-out",
+        "purpose": "Colour and background changes on buttons, toggles, and selected segments."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "375px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "app-max", "value": "576px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The only filled action. Ink on paper in dark mode; paper on ink in light mode.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Iniciar treino</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:14px 18px; border:0; border-radius:10px; background:rgb(var(--ink)); color:rgb(var(--bg)); font:600 13px 'Source Sans 3', system-ui, sans-serif; cursor:pointer; transition:background-color 150ms ease-out; } .ds-btn-primary:hover { background:rgb(var(--ink) / .9); } .ds-btn-primary:focus-visible { outline:2px solid rgb(var(--primary)); outline-offset:2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Discard and erase. Deep rust with warm white text.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Descartar</button>",
+      "css": ".ds-btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:14px 18px; border:0; border-radius:10px; background:#B23A2B; color:#FFF6F2; font:600 13px 'Source Sans 3', system-ui, sans-serif; cursor:pointer; } .ds-btn-danger:hover { background:#9A2F23; } .ds-btn-danger:focus-visible { outline:2px solid rgb(var(--primary)); outline-offset:2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on cards and sheets.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">Treino livre</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:14px 18px; border:1px solid rgb(var(--line)); border-radius:10px; background:rgb(var(--surface)); color:rgb(var(--ink)); font:600 13px 'Source Sans 3', system-ui, sans-serif; cursor:pointer; } .ds-btn-outline:hover { background:rgb(var(--raised)); } .ds-btn-outline:focus-visible { outline:2px solid rgb(var(--primary)); outline-offset:2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48px field on raised ground. Focus shifts the rule to rust.",
+      "html": "<label class=\"ds-field\"><span>Nome da rotina</span><input value=\"Minha rotina\" /></label>",
+      "css": ".ds-field { display:block; font:600 11px 'Source Sans 3', system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:rgb(var(--muted)); } .ds-field input { display:block; width:100%; min-height:48px; margin-top:6px; padding:0 12px; border:1px solid rgb(var(--line)); border-radius:10px; background:rgb(var(--raised)); color:rgb(var(--ink)); font:400 16px 'Source Sans 3', system-ui, sans-serif; letter-spacing:0; text-transform:none; } .ds-field input:focus { outline:none; border-color:rgb(var(--primary)); box-shadow:0 0 0 1px rgb(var(--primary)); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tonal sheet with a one-pixel rule. Never nested.",
+      "html": "<section class=\"ds-card\"><strong>Supino reto</strong><p>Última vez 100 kg × 8</p></section>",
+      "css": ".ds-card { padding:16px; border:1px solid rgb(var(--line)); border-radius:14px; background:rgb(var(--surface)); color:rgb(var(--ink)); font:400 14px 'Source Sans 3', system-ui, sans-serif; } .ds-card strong { display:block; font-weight:600; } .ds-card p { margin:4px 0 0; color:rgb(var(--muted)); font-size:12px; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "Five equal items; rust marks the active screen.",
+      "html": "<nav class=\"ds-nav\"><button class=\"is-active\">Início</button><button>Treinos</button><button>Biblioteca</button><button>Progresso</button><button>Ajustes</button></nav>",
+      "css": ".ds-nav { display:grid; grid-template-columns:repeat(5,1fr); min-height:64px; padding:6px 4px 10px; border-top:1px solid rgb(var(--line)); background:rgb(var(--bg)); } .ds-nav button { min-height:52px; border:0; background:transparent; color:rgb(var(--muted)); font:500 10px 'Source Sans 3', system-ui, sans-serif; } .ds-nav button.is-active { color:rgb(var(--primary)); }"
+    },
+    {
+      "name": "Weekly Route",
+      "kind": "custom",
+      "refersTo": "bottom-nav",
+      "description": "The signature graphic: a muted track, a rust travelled line, stations, and a larger current station.",
+      "html": "<div class=\"ds-route\"><svg viewBox=\"0 0 300 60\" role=\"img\" aria-label=\"Volume: segunda 0, terça 1620, quarta 0\"><path d=\"M10 52 H290\" stroke=\"rgb(59 53 43)\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10 52 L150 18\" stroke=\"rgb(224 106 87)\" stroke-width=\"3\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"10\" cy=\"52\" r=\"3\" fill=\"rgb(29 27 23)\" stroke=\"rgb(173 165 149)\" stroke-width=\"2\"/><circle cx=\"150\" cy=\"18\" r=\"4.5\" fill=\"rgb(224 106 87)\" stroke=\"rgb(20 19 17)\" stroke-width=\"2\"/></svg><div class=\"ds-route-labels\"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span></div></div>",
+      "css": ".ds-route { padding:14px; border:1px solid rgb(var(--line)); border-radius:14px; background:rgb(var(--surface)); } .ds-route svg { display:block; width:100%; height:64px; } .ds-route-labels { display:flex; justify-content:space-between; margin-top:6px; color:rgb(var(--muted)); font:600 10px 'Source Sans 3', system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Training Ledger",
+    "overview": "IronLog looks like the notebook a serious lifter would keep: warm paper, black ink, a single rust margin, and numbers that line up. The interface is a working tool first. Its character comes from the record itself — ruled rows, tabular numerals, a date stamp, a line that shows the week travelled — not from decoration. The system is deliberately flat and quiet. There are no gradients, glass panels, neon glows, mascots, or gamified badges. Depth comes from tonal paper surfaces and one-pixel rules. The serif display face gives the product a durable, editorial voice; the sans body and labels keep the gym-floor task fast.",
+    "keyCharacteristics": [
+      "Warm ink or warm paper ground, never pure black or pure white.",
+      "Rust marks state, route, margin, and destruction; it never fills the primary action.",
+      "Spectral speaks in headings and large figures; Source Sans 3 does the work.",
+      "Horizontal rules, dotted leaders, and tabular numbers carry the ledger metaphor.",
+      "One authored motion: the weekly route line draws itself on mount."
+    ],
+    "rules": [
+      {
+        "name": "The Red Margin Rule",
+        "body": "Rust never fills the primary action. Primary buttons are ink on paper (or paper on ink); rust belongs to state, route, focus, and the destructive edge.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Pure Extremes Rule",
+        "body": "Never use #000000 or #FFFFFF as a ground or a text color. The warm paper and warm ink pair is the identity.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Speaks Rule",
+        "body": "Spectral is for headings and numerals that deserve weight. Never set controls, labels, body copy, or table rows in Spectral.",
+        "section": "typography"
+      },
+      {
+        "name": "The Aligned Digits Rule",
+        "body": "Every number that can change uses font-variant-numeric: tabular-nums. Volume, loads, reps, timers, and chart values must not jitter.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use the warm paper/ink pair for every surface; check both themes before shipping.",
+      "Do keep primary actions ink-filled and rust for state, route, focus, and destruction.",
+      "Do set changing numbers in tabular numerals.",
+      "Do keep touch targets at 48px and respect prefers-reduced-motion.",
+      "Do use the route chart for time-based progress; it is the signature, not a decoration.",
+      "Do write labels as actions and errors as problem plus recovery."
+    ],
+    "donts": [
+      "Don't use pure black or pure white.",
+      "Don't use gradients, glass, blur, neon, or zero-offset coloured halos.",
+      "Don't put Spectral in controls, labels, or body copy.",
+      "Don't nest cards or use a card grid as the page structure.",
+      "Don't use a coloured bar down one side of a rounded box.",
+      "Don't use rust as a large background field; its rarity is the point.",
+      "Don't animate every section; the route draw is the one authored moment."
+    ]
+  }
+}

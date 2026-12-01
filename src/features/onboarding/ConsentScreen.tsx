@@ -4,7 +4,7 @@ import { APP_CONFIG } from '@/core/config/app.config';
 import { useI18n } from '@/core/i18n';
 import { requestPersistentStorage } from '@/core/platform/storage';
 import { Banner, Button, Card } from '@/shared/components/ui';
-import { IconDumbbell } from '@/shared/components/icons';
+import { BrandMark } from '@/shared/components/Brand';
 
 export function ConsentScreen() {
   const { settings, updateSettings } = useApp();
@@ -23,10 +23,10 @@ export function ConsentScreen() {
   };
 
   return (
-    <div class="flex min-h-screen flex-col justify-center gap-6 px-5 py-10">
+    <div class="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-6 px-5 py-10">
       <div class="space-y-3">
         <div class="flex items-center gap-3 text-primary">
-          <IconDumbbell size={32} />
+          <BrandMark size={34} />
           <span class="text-xl font-bold tracking-tight text-ink">IronLog</span>
         </div>
         <h1 class="text-2xl font-bold text-ink">{t('onboarding.title')}</h1>
@@ -46,7 +46,7 @@ export function ConsentScreen() {
           type="checkbox"
           checked={checked}
           onChange={(event) => setChecked(event.currentTarget.checked)}
-          class="mt-0.5 h-5 w-5 shrink-0 accent-[#F97316]"
+          class="mt-0.5 h-5 w-5 shrink-0 accent-primary"
         />
         <span class="text-sm text-ink">{t('onboarding.consentLabel')}</span>
       </label>

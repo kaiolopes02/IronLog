@@ -93,4 +93,32 @@ describe('app shell', () => {
     clock.mockRestore();
     Reflect.deleteProperty(document, 'visibilityState');
   });
+
+  it('applies the stored theme to the document', async () => {
+    render(
+      <App
+        bootResult={{
+          ...bootResult,
+          settings: { ...bootResult.settings, theme: 'light' },
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'));
+    expect(document.documentElement.style.colorScheme).toBe('light');
+
+    document.documentElement.dataset.theme = 'dark';
+    document.documentElement.style.colorScheme = '';
+  });
+
+  it('shows an empty state instead of loading when /session has no active session', async () => {
+    location.hash = '#/session';
+    render(<App bootResult={bootResult} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Nada por aqui ainda.')).toBeTruthy();
+    });
+    expect(screen.queryByText('Carregando…')).toBeNull();
+    location.hash = '';
+  });
 });

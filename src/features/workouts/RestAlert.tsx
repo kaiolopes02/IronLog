@@ -38,7 +38,9 @@ export function RestAlert() {
       if (firedFor.current === endsAt) return;
       firedFor.current = endsAt;
       if (settings.timerVibration) vibrate();
-      if (settings.timerNotifications) notify(t('workout.restDone'), t('workout.restDoneBody'));
+      if (settings.timerNotifications) {
+        void notify(t('workout.restDone'), t('workout.restDoneBody'));
+      }
     },
     [settings.timerVibration, settings.timerNotifications, t],
   );

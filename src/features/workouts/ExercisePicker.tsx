@@ -38,8 +38,13 @@ export function ExercisePicker({ open, onClose, onSelect, excludeIds = [], title
     })
     .sort((a, b) => exerciseLabel(t, a).localeCompare(exerciseLabel(t, b)));
 
+  const close = () => {
+    setCreating(false);
+    onClose();
+  };
+
   return (
-    <Sheet open={open} title={title ?? t('workout.addExercise')} onClose={onClose}>
+    <Sheet open={open} title={title ?? t('workout.addExercise')} onClose={close}>
       <TextInput
         type="search"
         inputMode="search"
@@ -85,7 +90,7 @@ export function ExercisePicker({ open, onClose, onSelect, excludeIds = [], title
               type="button"
               onClick={() => {
                 onSelect(exercise);
-                onClose();
+                close();
               }}
               class="flex min-h-16 w-full items-center justify-between gap-3 border-b border-line px-1 py-2 text-left active:bg-raised"
             >
@@ -110,7 +115,7 @@ export function ExercisePicker({ open, onClose, onSelect, excludeIds = [], title
           onClose={() => setCreating(false)}
           onSaved={(exercise) => {
             onSelect(exercise);
-            onClose();
+            close();
           }}
         />
       ) : null}

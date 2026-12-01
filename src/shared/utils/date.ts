@@ -52,6 +52,7 @@ export function formatClock(ms: number): string {
 }
 
 export function formatDurationShort(ms: number): string {
+  if (ms > 0 && ms < 60_000) return '<1m';
   const minutes = Math.max(0, Math.round(ms / 60_000));
   if (minutes < 60) return `${minutes}m`;
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;

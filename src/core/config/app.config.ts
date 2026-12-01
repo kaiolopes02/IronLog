@@ -8,6 +8,7 @@ export const APP_CONFIG = {
   consentVersion: '2026-11',
   defaults: {
     locale: 'pt-BR',
+    theme: 'dark',
     unit: 'kg',
     weekStartsOn: 1,
     restDefaultSec: 90,

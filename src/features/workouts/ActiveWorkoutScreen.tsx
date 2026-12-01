@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useApp } from '@/app/AppContext';
 import { APP_CONFIG } from '@/core/config/app.config';
-import { useI18n } from '@/core/i18n';
+import { formatNumber, useI18n } from '@/core/i18n';
 import { vibrate } from '@/core/platform/notifier';
 import { detectPersonalRecords } from '@/domain/services/records';
 import type { Exercise, SetType, WorkoutSession, WorkoutSet } from '@/domain/entities';
@@ -28,7 +28,7 @@ import { Badge, Button, Card, EmptyState, Header, IconButton } from '@/shared/co
 import { IconPlate, IconPlay, IconTrash } from '@/shared/components/icons';
 import { Stepper } from '@/shared/components/Stepper';
 import { toast } from '@/shared/components/Toast';
-import { formatClock, formatDate } from '@/shared/utils/date';
+import { formatClock } from '@/shared/utils/date';
 import { exerciseLabel } from '@/shared/utils/labels';
 import { fromKg } from '@/shared/utils/units';
 import { navigate } from '@/app/router';
@@ -109,7 +109,7 @@ function SetRow({
         </div>
       </div>
 
-      <div class="mt-2 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      <div class="mt-2 grid grid-cols-2 gap-2">
         <Stepper
           label={t('common.weight')}
           value={set.weight}
@@ -151,7 +151,7 @@ function ExerciseBlock({
   onRemoved: () => void;
 }) {
   const { services, settings } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [plateOpen, setPlateOpen] = useState(false);
   const adding = useRef(false);
   const lastSet = sets[sets.length - 1];
@@ -188,7 +188,7 @@ function ExerciseBlock({
           <p class="truncate text-sm font-semibold text-ink">{exerciseLabel(t, exercise)}</p>
           <p class="truncate text-[11px] text-muted">
             {previous
-              ? `${t('workout.lastTime')}: ${previous.weight} ${previous.unit} × ${previous.reps}`
+              ? `${t('workout.lastTime')}: ${formatNumber(previous.weight, locale, 2)} ${previous.unit} × ${previous.reps}`
               : t('workout.firstTime')}
           </p>
         </div>
@@ -245,7 +245,10 @@ export function ActiveWorkoutScreen() {
   const { t, locale } = useI18n();
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  const session = useLiveQuery(() => services.repos.sessions.findActive(), [services.repos]);
+  const session = useLiveQuery(
+    async () => (await services.repos.sessions.findActive()) ?? null,
+    [services.repos],
+  );
   const exercises = useLiveQuery(() => services.repos.exercises.all(), [services.repos], []);
   const setTypes = useLiveQuery(() => services.repos.catalog.setTypes(), [services.repos], []);
   const sets = useLiveQuery(
@@ -294,12 +297,14 @@ export function ActiveWorkoutScreen() {
     for (const exerciseId of session.exerciseIds) {
       history.push(...(await services.repos.sets.lastForExercise(exerciseId, session.startedAt, 200)));
     }
-    const completed = allSets.filter((set) => set.completed);
+    // Read from the DB: a queued patchSet may not have reached the React state.
+    const latestSets = await services.repos.sets.bySession(session.id);
+    const completed = latestSets.filter((set) => set.completed);
     const records = detectPersonalRecords(history, completed, types, settings.formulaId);
     await finishSession(services.repos, session);
     if (records.length > 0) {
       const value = Math.round(fromKg(records[0].value, settings.unit) * 10) / 10;
-      toast(`${t('records.newRecord')}: ${value} ${settings.unit}`);
+      toast(`${t('records.newRecord')}: ${formatNumber(value, locale, 1)} ${settings.unit}`);
     } else toast(t('common.save'));
     navigate('/workouts');
   };
@@ -318,11 +323,10 @@ export function ActiveWorkoutScreen() {
       <header class="space-y-2 border-b border-line px-4 py-3">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-wide text-primary">{t('workout.active')}</p>
-            <h1 class="truncate text-lg font-bold text-ink">{session.name}</h1>
+            <h1 class="truncate font-display text-[22px] font-semibold leading-tight text-ink">{session.name}</h1>
             <p class="tnum text-xs text-muted">
-              {t('workout.elapsed')}: {formatClock(now - session.startedAt)} ·{' '}
-              {formatDate(session.startedAt, locale)}
+              <span class="text-primary">{t('workout.active')}</span> ·{' '}
+              {formatClock(now - session.startedAt)}
             </p>
           </div>
           <div class="flex shrink-0 gap-1.5">
@@ -362,7 +366,10 @@ export function ActiveWorkoutScreen() {
 
         <div class="flex flex-wrap gap-2 pb-4">
           <Badge>{`${allSets.filter((set) => set.completed).length} ${t('common.sets')}`}</Badge>
-          <Badge tone="primary">{session.exerciseIds.length} {t('common.exercises')}</Badge>
+          <Badge tone="primary">
+            {session.exerciseIds.length}{' '}
+            {t(session.exerciseIds.length === 1 ? 'common.exercise' : 'common.exercises')}
+          </Badge>
         </div>
       </div>
 

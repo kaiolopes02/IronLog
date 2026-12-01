@@ -92,7 +92,7 @@ describe('notifier in the browser', () => {
     (window as unknown as { Notification: unknown }).Notification = FakeNotification;
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
 
-    expect(notifier.notify('Descanso', 'Acabou')).toBe(true);
+    expect(await notifier.notify('Descanso', 'Acabou')).toBe(true);
     expect(created[0].silent).toBe(false);
   });
 
@@ -112,7 +112,7 @@ describe('notifier in the browser', () => {
     (window as unknown as { Notification: unknown }).Notification = FakeNotification;
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
 
-    expect(notifier.notify('Descanso', 'Acabou')).toBe(true);
+    expect(await notifier.notify('Descanso', 'Acabou')).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(showNotification).toHaveBeenCalledWith(
@@ -140,7 +140,7 @@ describe('notifier in the browser', () => {
     }
     (window as unknown as { Notification: unknown }).Notification = FakeNotification;
 
-    expect(notifier.notify('Descanso', 'Acabou')).toBe(true);
+    expect(await notifier.notify('Descanso', 'Acabou')).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(created).toHaveLength(1);
@@ -162,7 +162,7 @@ describe('notifier in the browser', () => {
     }
     (window as unknown as { Notification: unknown }).Notification = FakeNotification;
 
-    expect(notifier.notify('Descanso', 'Acabou')).toBe(true);
+    expect(await notifier.notify('Descanso', 'Acabou')).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(created).toHaveLength(1);
@@ -226,17 +226,20 @@ describe('notifier inside the Android app', () => {
     expect(plugin.createChannel.mock.calls[0][0]).not.toHaveProperty('sound');
   });
 
-  it('asks for notification permission at boot while Android still prompts', async () => {
+  it('does not ask for notification permission at boot', async () => {
     plugin.checkPermissions.mockResolvedValue({ display: 'prompt' });
 
     await loadNative();
 
-    expect(plugin.requestPermissions).toHaveBeenCalledTimes(1);
+    expect(plugin.requestPermissions).not.toHaveBeenCalled();
   });
 
-  it('does not re-prompt once notifications are granted', async () => {
-    await loadNative();
-    expect(plugin.requestPermissions).not.toHaveBeenCalled();
+  it('asks for notification permission only from a user action', async () => {
+    const notifier = await loadNative();
+    plugin.checkPermissions.mockResolvedValue({ display: 'prompt' });
+
+    await expect(notifier.requestNotificationPermission()).resolves.toBe(true);
+    expect(plugin.requestPermissions).toHaveBeenCalledTimes(1);
   });
 
   it('replaces the same alarm id on +15s and clears it on skip', async () => {
@@ -318,6 +321,6 @@ describe('notifier inside the Android app', () => {
     plugin.requestPermissions.mockResolvedValue({ display: 'granted' });
     expect(await notifier.requestNotificationPermission()).toBe(true);
 
-    expect(notifier.notify('Descanso', 'Acabou')).toBe(false);
+    expect(await notifier.notify('Descanso', 'Acabou')).toBe(false);
   });
 });

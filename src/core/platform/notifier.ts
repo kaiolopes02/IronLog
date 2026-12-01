@@ -19,8 +19,9 @@ function isNative(): boolean {
 }
 
 /**
- * Creates the channel and asks for notification permission. Called at boot, and
- * again after the user grants the exact-alarm setting.
+ * Creates the channel and reads the exact-alarm setting. Notification
+ * permission is requested from a user action (Settings), never at boot.
+ * Called at boot, and again after the user grants the exact-alarm setting.
  */
 export async function initRestAlarm(): Promise<void> {
   if (!isNative()) return;
@@ -35,13 +36,6 @@ export async function initRestAlarm(): Promise<void> {
     });
   } catch {
     // Devices without channels still get the notification on the default one.
-  }
-  try {
-    // Nothing else asks for it, and Android 13+ drops the alarm without it.
-    const status = await LocalNotifications.checkPermissions();
-    if (status.display === 'prompt') await LocalNotifications.requestPermissions();
-  } catch {
-    // Denied: the in-app rest sheet still covers the foreground case.
   }
   exactAllowed = await checkExactAlarmPermission();
 }
@@ -147,7 +141,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
 }
 
 /** Local notification only; the page must stay same-origin. */
-export function notify(title: string, body: string): boolean {
+export async function notify(title: string, body: string): Promise<boolean> {
   // The native app already has the alarm scheduled by the OS.
   if (isNative()) return false;
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
@@ -165,14 +159,14 @@ export function notify(title: string, body: string): boolean {
   // pending forever, so ask for the current registration instead and fall back.
   const registration = navigator.serviceWorker?.getRegistration?.();
   if (registration) {
-    void registration
-      .then((ready) => {
-        if (!ready) showDirect(title, options);
-        else return ready.showNotification(title, options);
-      })
-      .catch(() => showDirect(title, options));
-    // An attempt was made; the service-worker path settles asynchronously.
-    return true;
+    try {
+      const ready = await registration;
+      if (!ready) return showDirect(title, options);
+      await ready.showNotification(title, options);
+      return true;
+    } catch {
+      return showDirect(title, options);
+    }
   }
   return showDirect(title, options);
 }

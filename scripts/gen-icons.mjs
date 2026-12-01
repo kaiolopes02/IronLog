@@ -28,40 +28,49 @@ function chunk(type, data) {
   return Buffer.concat([len, body, crc]);
 }
 
-/** Draws an OLED barbell: orange bar and plates on black or transparent. */
+/** Draws the IronLog barbell: warm ink ground, paper mark. */
+const INK = [20, 19, 17];
+const PAPER = [246, 241, 230];
+
 function draw(width, height, padding, fillBackground = true) {
   const raw = Buffer.alloc((width * 4 + 1) * height);
   const inner = Math.min(width, height) - padding * 2;
   const left = Math.round((width - inner) / 2);
   const top = Math.round((height - inner) / 2);
-  const barHeight = Math.max(1, Math.round(inner * 0.1));
+  const barHeight = Math.max(1, Math.round(inner * 0.11));
   const barY = top + Math.round((inner - barHeight) / 2);
-  const plateWidth = Math.round(inner * 0.14);
-  const plateHeight = Math.round(inner * 0.52);
+  const plateWidth = Math.round(inner * 0.13);
+  const plateHeight = Math.round(inner * 0.48);
   const plateY = top + Math.round((inner - plateHeight) / 2);
-  const plateX = [left + Math.round(inner * 0.14), left + Math.round(inner * 0.72)];
+  const plateX = [left + Math.round(inner * 0.16), left + Math.round(inner * 0.71)];
+  const collarWidth = Math.max(1, Math.round(inner * 0.055));
+  const collarHeight = Math.round(inner * 0.29);
+  const collarY = top + Math.round((inner - collarHeight) / 2);
+  const collarX = [left + Math.round(inner * 0.33), left + Math.round(inner * 0.615)];
 
   for (let y = 0; y < height; y++) {
     const row = y * (width * 4 + 1);
     raw[row] = 0; // filter: none
     for (let x = 0; x < width; x++) {
       const i = row + 1 + x * 4;
-      let r = 0, g = 0, b = 0;
       const inBar = y >= barY && y < barY + barHeight && x >= left && x < left + inner;
       const inPlate = plateX.some(
         (px) => x >= px && x < px + plateWidth && y >= plateY && y < plateY + plateHeight,
       );
-      if (inBar || inPlate) {
-        r = 249;
-        g = 115;
-        b = 22;
+      const inCollar = collarX.some(
+        (cx) => x >= cx && x < cx + collarWidth && y >= collarY && y < collarY + collarHeight,
+      );
+      if (inBar || inPlate || inCollar) {
+        raw[i] = PAPER[0];
+        raw[i + 1] = PAPER[1];
+        raw[i + 2] = PAPER[2];
         raw[i + 3] = 255;
       } else if (fillBackground) {
+        raw[i] = INK[0];
+        raw[i + 1] = INK[1];
+        raw[i + 2] = INK[2];
         raw[i + 3] = 255;
       }
-      raw[i] = r;
-      raw[i + 1] = g;
-      raw[i + 2] = b;
     }
   }
 

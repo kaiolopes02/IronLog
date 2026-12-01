@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useApp } from '@/app/AppContext';
-import { useI18n } from '@/core/i18n';
+import { formatNumber, useI18n } from '@/core/i18n';
 import type { BodyMetric } from '@/domain/entities';
 import { useVault } from '@/features/security/vault';
 import { useLiveQuery } from '@/shared/hooks/useLiveQuery';
@@ -8,7 +8,6 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
   Field,
   Header,
   IconButton,
@@ -17,7 +16,7 @@ import {
 } from '@/shared/components/ui';
 import { Stepper } from '@/shared/components/Stepper';
 import { LineChart } from '@/shared/components/Chart';
-import { IconPencil, IconPlus } from '@/shared/components/icons';
+import { IconPencil, IconPlus, IconTrash } from '@/shared/components/icons';
 import { formatDate, startOfDay } from '@/shared/utils/date';
 import { newId } from '@/shared/utils/id';
 
@@ -107,23 +106,30 @@ export function BodyScreen() {
     setFormOpen(false);
   };
 
+  const removeMetric = async (metric: BodyMetric) => {
+    if (!window.confirm(t('biometrics.deleteConfirm'))) return;
+    await vault.remove(metric.noteRef);
+    await services.repos.metrics.remove(metric.id);
+  };
+
   return (
     <div class="space-y-4 pb-6">
       <Header
         title={t('biometrics.title')}
         action={
-          <Button onClick={openCreate}>
-            <IconPlus size={16} /> {t('biometrics.add')}
-          </Button>
+          metrics.length === 0 ? undefined : (
+            <Button onClick={openCreate}>
+              <IconPlus size={16} /> {t('biometrics.add')}
+            </Button>
+          )
         }
       />
 
       {metrics.length === 0 ? (
-        <div class="px-4">
-          <EmptyState
-            title={t('biometrics.noData')}
-            action={<Button onClick={openCreate}>{t('biometrics.add')}</Button>}
-          />
+        <div class="flex min-h-[58vh] flex-col items-center justify-center gap-3 px-6 text-center">
+          <p class="font-display text-2xl font-semibold text-ink">{t('biometrics.noData')}</p>
+          <p class="max-w-xs text-sm text-muted">{t('biometrics.emptyHint')}</p>
+          <Button onClick={openCreate}>{t('biometrics.add')}</Button>
         </div>
       ) : (
         <>
@@ -136,7 +142,7 @@ export function BodyScreen() {
                     {t(type.nameKey)}
                   </p>
                   <p class="tnum text-lg font-bold text-ink">
-                    {latest ? `${latest.value} ${type.unit}` : '—'}
+                    {latest ? `${formatNumber(latest.value, locale, 2)} ${type.unit}` : '—'}
                   </p>
                   {latest ? (
                     <p class="text-[10px] text-muted">{formatDate(latest.recordedAt, locale)}</p>
@@ -155,7 +161,7 @@ export function BodyScreen() {
           ) : null}
 
           <section class="space-y-2 px-4">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">
+            <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
               {t('biometrics.history')}
             </h2>
             {(metrics ?? []).slice(0, 20).map((metric) => {
@@ -169,18 +175,17 @@ export function BodyScreen() {
                     </div>
                     <div class="flex items-center gap-2">
                       <Badge tone="primary">
-                        {metric.value} {type?.unit}
+                        {formatNumber(metric.value, locale, 2)} {type?.unit}
                       </Badge>
                       <IconButton label={t('common.edit')} onClick={() => openEdit(metric)}>
                         <IconPencil size={16} />
                       </IconButton>
-                      <button
-                        type="button"
-                        class="min-h-touch min-w-touch text-xs text-muted"
-                        onClick={() => void services.repos.metrics.remove(metric.id)}
+                      <IconButton
+                        label={t('common.delete')}
+                        onClick={() => void removeMetric(metric)}
                       >
-                        ×
-                      </button>
+                        <IconTrash size={16} />
+                      </IconButton>
                     </div>
                   </div>
                   {metric.noteRef ? <SecureNote id={metric.noteRef} /> : null}

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
-import { THEME } from '@/shared/theme';
+import { useApp } from '@/app/AppContext';
+import { paletteFor } from '@/shared/theme';
 
 export interface ChartPoint {
   x: number;
@@ -21,6 +22,8 @@ export interface LineChartProps {
  */
 export function LineChart({ points, height = 180, label = '', format }: LineChartProps) {
   const container = useRef<HTMLDivElement | null>(null);
+  const { settings } = useApp();
+  const palette = paletteFor(settings.theme);
 
   useEffect(() => {
     const node = container.current;
@@ -44,24 +47,24 @@ export function LineChart({ points, height = 180, label = '', format }: LineChar
           { label },
           {
             label,
-            stroke: THEME.primary,
+            stroke: palette.primary,
             width: 2,
-            points: { show: points.length < 24, size: 5, stroke: THEME.primary, fill: THEME.background },
+            points: { show: points.length < 24, size: 5, stroke: palette.primary, fill: palette.background },
             value: (_u, value) => (value === null ? '—' : format ? format(value) : String(value)),
           },
         ],
         axes: [
           {
-            stroke: THEME.muted,
-            grid: { stroke: THEME.line, width: 1 },
-            ticks: { stroke: THEME.line, width: 1 },
-            font: '11px system-ui',
+            stroke: palette.muted,
+            grid: { stroke: palette.line, width: 1 },
+            ticks: { stroke: palette.line, width: 1 },
+            font: '11px "Source Sans 3", system-ui',
           },
           {
-            stroke: THEME.muted,
-            grid: { stroke: THEME.line, width: 1 },
-            ticks: { stroke: THEME.line, width: 1 },
-            font: '11px system-ui',
+            stroke: palette.muted,
+            grid: { stroke: palette.line, width: 1 },
+            ticks: { stroke: palette.line, width: 1 },
+            font: '11px "Source Sans 3", system-ui',
             size: 52,
           },
         ],
@@ -78,7 +81,7 @@ export function LineChart({ points, height = 180, label = '', format }: LineChar
       window.removeEventListener('resize', onResize);
       chart.destroy();
     };
-  }, [points, height, label, format]);
+  }, [points, height, label, format, palette]);
 
   if (points.length === 0) return null;
 

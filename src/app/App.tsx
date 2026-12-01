@@ -36,6 +36,14 @@ export function App({ bootResult }: { bootResult: BootResult }) {
   );
 
   useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.style.colorScheme = settings.theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', settings.theme === 'light' ? '#F6F2E9' : '#141311');
+  }, [settings.theme]);
+
+  useEffect(() => {
     if (bootResult.activeSessionId && !bootResult.security) navigate('/session');
   }, [bootResult.activeSessionId, bootResult.security]);
 
@@ -74,7 +82,7 @@ export function App({ bootResult }: { bootResult: BootResult }) {
         setUnlocked,
       }}
     >
-      <div class="safe-top mx-auto min-h-screen w-full max-w-xl bg-bg">
+      <div class="safe-top mx-auto min-h-screen w-full max-w-5xl bg-bg">
         {needsConsent ? (
           <ConsentScreen />
         ) : locked ? (

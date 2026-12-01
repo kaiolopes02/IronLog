@@ -6,6 +6,7 @@ import { wipeEverything } from '@/core/platform/storage';
 import {
   buildCsv,
   downloadFile,
+  importErrorMessage,
   parseBackup,
   restoreBackup,
   serializeBackup,
@@ -58,6 +59,7 @@ export function DataSection() {
   };
 
   const importFile = async (file: File) => {
+    if (!window.confirm(t('settings.importConfirm'))) return;
     setBusy(true);
     setError('');
     try {
@@ -65,8 +67,8 @@ export function DataSection() {
       await restoreBackup(services.db, backup);
       toast(t('settings.imported'));
       location.reload();
-    } catch {
-      setError(t('settings.wrongPassword'));
+    } catch (error) {
+      setError(importErrorMessage(error, t));
     } finally {
       setBusy(false);
     }
@@ -120,7 +122,7 @@ export function DataSection() {
               const file = event.currentTarget.files?.[0];
               if (file) void importFile(file);
             }}
-            class="block w-full rounded-lg border border-line bg-raised px-3 py-2 text-xs text-muted file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-semibold file:text-on-primary"
+            class="block w-full rounded-lg border border-line bg-raised px-3 py-2 text-xs text-muted file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-semibold file:text-bg"
           />
         </label>
         <Banner tone="warn">{t('settings.importWarning')}</Banner>
